@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { money } from "../api";
+import { money, DELIVERY_FEE } from "../api";
 
 export default function Cart() {
   const { items, updateQty, removeItem, total } = useCart();
@@ -17,7 +17,7 @@ export default function Cart() {
   return (
     <section className="section container">
       <span className="eyebrow">Your bag</span>
-      <h2 className="section-title">Almost <em>yours</em></h2>
+      <h2 className="section-title">Almost yours</h2>
       <div className="cart-layout">
         <div>
           {items.map((i) => (
@@ -40,8 +40,8 @@ export default function Cart() {
         <aside className="summary">
           <h3>Summary</h3>
           <div className="summary-line"><span>Subtotal</span><span>{money(total)}</span></div>
-          <div className="summary-line"><span>Delivery</span><span>Calculated by our team</span></div>
-          <div className="summary-line total"><span>Total</span><span>{money(total)}</span></div>
+          <div className="summary-line"><span>Delivery</span><span>{money(DELIVERY_FEE)}</span></div>
+          <div className="summary-line total"><span>Total</span><span>{money(total + DELIVERY_FEE)}</span></div>
           <Link to="/checkout" className="btn btn-solid" style={{ width: "100%", textAlign: "center" }}>Checkout</Link>
         </aside>
       </div>

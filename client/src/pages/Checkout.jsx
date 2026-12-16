@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import api, { money } from "../api";
+import api, { money, DELIVERY_FEE } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 
@@ -39,7 +39,7 @@ export default function Checkout() {
   return (
     <section className="section container">
       <span className="eyebrow">Checkout</span>
-      <h2 className="section-title">Where should we <em>send it?</em></h2>
+      <h2 className="section-title">Where should we send it?</h2>
       <div className="cart-layout">
         <form onSubmit={submit}>
           <div className="field"><label>Full name</label><input name="fullName" value={form.fullName} onChange={handleChange} required /></div>
@@ -59,7 +59,8 @@ export default function Checkout() {
               <span>{money(i.price * i.quantity)}</span>
             </div>
           ))}
-          <div className="summary-line total"><span>Total</span><span>{money(total)}</span></div>
+          <div className="summary-line"><span>Delivery</span><span>{money(DELIVERY_FEE)}</span></div>
+          <div className="summary-line total"><span>Total</span><span>{money(total + DELIVERY_FEE)}</span></div>
         </aside>
       </div>
     </section>

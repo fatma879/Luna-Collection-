@@ -49,6 +49,9 @@ export default function Orders() {
             </div>
           ))}
           <div className="summary-line total"><span>Total</span><span>{money(o.total)}</span></div>
+          {o.deliveryFee > 0 && (
+  <div className="summary-line"><span>Delivery</span><span>{money(o.deliveryFee)}</span></div>
+)}
         </div>
       ))}
     </section>

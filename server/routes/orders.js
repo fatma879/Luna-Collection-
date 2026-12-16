@@ -8,7 +8,7 @@ const {asyncHandler}=require("../middleware/errors.js")
 
 const router = express.Router()
 const statuses = [ "pending","shipped","delivered","cancelled"]
-
+const DELIVERY_FEE = 8;
 router.post("/",
     protect,
     asyncHandler(async(req,res) => {
@@ -42,7 +42,8 @@ router.post("/",
             const order = await Order.create({
                 user:req.user._id,
                 items:orderItems,
-                total,
+                deliveryFee: DELIVERY_FEE,
+                total: total + DELIVERY_FEE,
                 shippingAddress,
             })
             res.status(201).json(order)

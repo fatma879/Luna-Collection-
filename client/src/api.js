@@ -9,4 +9,5 @@ if (token) {
 return config
 })
 export const money = (n) => `${Number(n).toFixed(2)} TND`
+export const DELIVERY_FEE = 8
 export default api

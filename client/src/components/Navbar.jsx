@@ -17,7 +17,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [term, setTerm] = useState("");
   const { user, logout } = useAuth();
-  const { count } = useCart();
+const { count, clearCart } = useCart();
   const navigate = useNavigate();
 
   const closeAll = () => {
@@ -34,6 +34,7 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
+    clearCart();
     closeAll();
     navigate("/");
   };
