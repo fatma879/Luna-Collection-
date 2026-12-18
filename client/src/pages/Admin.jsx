@@ -40,17 +40,22 @@ export default function Admin() {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const loadAll = async () => {
-    const [s, p, o, u] = await Promise.all([
+    const loadAll = async () => {
+    const [s, p, o, u] = await Promise.allSettled([
       api.get("/orders/stats"),
       api.get("/products"),
       api.get("/orders"),
       api.get("/users"),
     ]);
-    setStats(s.data);
-    setProducts(p.data);
-    setOrders(o.data);
-    setUsers(u.data);
+    if (s.status === "fulfilled") setStats(s.value.data);
+    if (p.status === "fulfilled") setProducts(p.value.data);
+    if (o.status === "fulfilled") setOrders(o.value.data);
+    if (u.status === "fulfilled") setUsers(u.value.data);
+
+    const failed = [["statistics", s], ["products", p], ["orders", o], ["users", u]]
+      .filter(([, result]) => result.status === "rejected")
+      .map(([name, result]) => `${name} (${result.reason?.response?.status || "no answer"})`);
+    if (failed.length > 0) setMessage(`Could not load: ${failed.join(", ")}`);
   };
 
   useEffect(() => {
