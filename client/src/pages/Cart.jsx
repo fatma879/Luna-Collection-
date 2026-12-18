@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { money, DELIVERY_FEE } from "../api";
+import { useSettings } from "../context/SettingsContext";
+import { money, imgUrl } from "../api";
 
 export default function Cart() {
   const { items, updateQty, removeItem, total } = useCart();
+  const { settings } = useSettings();
+  const deliveryFee = settings.deliveryFee;
 
   if (items.length === 0) {
     return (
@@ -22,7 +25,7 @@ export default function Cart() {
         <div>
           {items.map((i) => (
             <div key={i.productId + i.size} className="cart-row">
-              <div className="cart-thumb">{i.image ? <img src={i.image} alt={i.name} /> : <span>✦</span>}</div>
+              <div className="cart-thumb">{i.image ? <img src={imgUrl(i.image)} alt={i.name} /> : <span>✦</span>}</div>
               <div>
                 <h3>{i.name}</h3>
                 <small>Size: {i.size}</small>
@@ -40,8 +43,8 @@ export default function Cart() {
         <aside className="summary">
           <h3>Summary</h3>
           <div className="summary-line"><span>Subtotal</span><span>{money(total)}</span></div>
-          <div className="summary-line"><span>Delivery</span><span>{money(DELIVERY_FEE)}</span></div>
-          <div className="summary-line total"><span>Total</span><span>{money(total + DELIVERY_FEE)}</span></div>
+          <div className="summary-line"><span>Delivery</span><span>{money(deliveryFee)}</span></div>
+          <div className="summary-line total"><span>Total</span><span>{money(total + deliveryFee)}</span></div>
           <Link to="/checkout" className="btn btn-solid" style={{ width: "100%", textAlign: "center" }}>Checkout</Link>
         </aside>
       </div>

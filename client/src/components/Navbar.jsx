@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useSettings } from "../context/SettingsContext";
+import { CATEGORY_TREE } from "../categories";
 
 const MenuIcon = () => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
@@ -11,18 +13,26 @@ const BagIcon = () => (
     <path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V7a3 3 0 0 1 6 0v1" />
   </svg>
 );
+const HeartIcon = () => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" />
+  </svg>
+);
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [openCat, setOpenCat] = useState("");
   const [term, setTerm] = useState("");
   const { user, logout } = useAuth();
-const { count, clearCart } = useCart();
+  const { count, clearCart } = useCart();
+  const { settings } = useSettings();
   const navigate = useNavigate();
 
   const closeAll = () => {
     setMenuOpen(false);
     setSearchOpen(false);
+    setOpenCat("");
   };
 
   const handleSearch = (e) => {
@@ -39,9 +49,22 @@ const { count, clearCart } = useCart();
     navigate("/");
   };
 
+  const text = settings.announcement;
+  const repeats = text.length < 30 ? 14 : 6;
+
   return (
     <>
-      <div className="announce">Free delivery over 150 TND ✦ Cash on delivery ✦ Easy returns</div>
+      <div className="announce" aria-label={text}>
+        <div className="announce-track" aria-hidden="true">
+          {[0, 1].map((group) => (
+            <div className="announce-group" key={group}>
+              {Array.from({ length: repeats }).map((_, i) => (
+                <span key={i}>{text}<b>✦</b></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <header className="site-header">
         <div className="hdr">
@@ -56,8 +79,8 @@ const { count, clearCart } = useCart();
           <div className="hdr-right">
             <button className="hdr-link" onClick={() => setSearchOpen(!searchOpen)}>Search</button>
             <Link className="hdr-link hide-sm" to={user ? "/orders" : "/login"}>{user ? "Account" : "Log in"}</Link>
-            <Link className="hdr-link hide-sm" to="/wishlist">Wishlist</Link>
-            <Link className="hdr-link bag-link" to="/cart"><BagIcon /> <span>({count})</span></Link>
+            <Link className="hdr-link" to="/wishlist" aria-label="Wishlist"><HeartIcon /></Link>
+            <Link className="hdr-link bag-link" to="/cart" aria-label="Bag"><BagIcon /> <span>({count})</span></Link>
           </div>
         </div>
 
@@ -71,14 +94,39 @@ const { count, clearCart } = useCart();
 
       <div className={"drawer-backdrop" + (menuOpen ? " open" : "")} onClick={closeAll} />
       <aside className={"drawer" + (menuOpen ? " open" : "")}>
-        <button className="drawer-close" onClick={() => setMenuOpen(false)}>Close ✕</button>
+        <button className="drawer-close" onClick={closeAll}>Close ✕</button>
 
         <Link className="drawer-link" to="/shop?sort=newest" onClick={closeAll}>New in</Link>
-        <Link className="drawer-link" to="/shop?category=women" onClick={closeAll}>Women</Link>
-        <Link className="drawer-link" to="/shop?category=men" onClick={closeAll}>Men</Link>
-        <Link className="drawer-link" to="/shop?category=kids" onClick={closeAll}>Kids</Link>
-        <Link className="drawer-link" to="/shop?category=home" onClick={closeAll}>Home</Link>
-        <Link className="drawer-link" to="/shop?category=accessories" onClick={closeAll}>Accessories</Link>
+
+        {Object.entries(CATEGORY_TREE).map(([key, cat]) =>
+          cat.subs.length === 0 ? (
+            <Link key={key} className="drawer-link" to={`/shop?category=${key}`} onClick={closeAll}>
+              {cat.label}
+            </Link>
+          ) : (
+            <div key={key}>
+              <button
+                className="drawer-link drawer-toggle"
+                onClick={() => setOpenCat(openCat === key ? "" : key)}
+                aria-expanded={openCat === key}
+              >
+                <span>{cat.label}</span>
+                <span>{openCat === key ? "−" : "+"}</span>
+              </button>
+              {openCat === key && (
+                <div className="drawer-sub">
+                  <Link to={`/shop?category=${key}&sort=newest`} onClick={closeAll}>New in</Link>
+                  {cat.subs.map((s) => (
+                    <Link key={s.key} to={`/shop?category=${key}&sub=${s.key}`} onClick={closeAll}>
+                      {s.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        )}
+
         <Link className="drawer-link" to="/shop?sort=rating" onClick={closeAll}>Best rated</Link>
 
         <div className="drawer-sep" />
@@ -93,7 +141,7 @@ const { count, clearCart } = useCart();
         ) : (
           <>
             <Link className="drawer-link small" to="/login" onClick={closeAll}>Log in</Link>
-            <Link className="drawer-link small" to="/register" onClick={closeAll}>Create account</Link>
+            <Link className="drawer-link small" to="/register" onClick={closeAll}>Create an account</Link>
           </>
         )}
       </aside>

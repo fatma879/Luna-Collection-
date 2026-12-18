@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api";
+import api, { imgUrl } from "../api";
 import ProductCard from "../components/ProductCard";
+import { useSettings } from "../context/SettingsContext";
 
 const categories = [
   { key: "women", label: "Women", image: "/women.jpg" },
@@ -9,21 +10,26 @@ const categories = [
   { key: "kids", label: "Kids", image: "/kids.jpg" },
   { key: "home", label: "Home", image: "/home.jpg" },
   { key: "accessories", label: "Accessories", image: "/accessories.jpg" },
-]
+];
 
 export default function Home() {
   const [featured, setFeatured] = useState([]);
+  const { settings } = useSettings();
 
   useEffect(() => {
     api
       .get("/products?featured=true")
       .then((res) => setFeatured(Array.isArray(res.data) ? res.data : []))
       .catch(() => {});
-  }, [])
+  }, []);
+
+  const bannerStyle = settings.heroImage
+    ? { backgroundImage: `url("${imgUrl(settings.heroImage)}")` }
+    : undefined;
 
   return (
     <>
-      <section className="banner">
+      <section className="banner" style={bannerStyle}>
         <div className="banner-text">
           <p>New collection</p>
           <h1>Soft things</h1>
@@ -33,7 +39,16 @@ export default function Home() {
 
       <section className="tiles">
         {categories.map((c) => (
-          <Link key={c.key} to={`/shop?category=${c.key}`} className="tile">
+          <Link
+            key={c.key}
+            to={`/shop?category=${c.key}`}
+            className="tile"
+            style={{
+              backgroundImage: `url(${c.image})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
             <div>
               <p>{c.label}</p>
               <small>Shop now</small>
@@ -53,5 +68,5 @@ export default function Home() {
         )}
       </section>
     </>
-  )
+  );
 }

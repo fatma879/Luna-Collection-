@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import api, { money } from "../api";
+import api, { money,imgUrl } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import Stars from "../components/Stars";
@@ -40,8 +40,7 @@ export default function ProductDetail() {
   if (!product) return <p className="empty">Loading…</p>;
 
   const liked = user?.wishlist?.includes(product._id);
-  const gallery = [product.image, ...(product.images || [])].filter(Boolean);
-
+  const gallery = [product.image, ...(product.images || [])].filter(Boolean).map(imgUrl);
   const handleAdd = () => {
     addItem(product, size, qty);
     setAdded(true);

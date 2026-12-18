@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import api, { money, DELIVERY_FEE } from "../api";
+import api, { money } from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { useSettings } from "../context/SettingsContext";
 
 export default function Checkout() {
   const { user } = useAuth();
   const { items, total, clearCart } = useCart();
+  const { settings } = useSettings();
+  const deliveryFee = settings.deliveryFee;
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: user.name, phone: "", address: "", city: "" });
   const [error, setError] = useState("");
@@ -59,8 +62,8 @@ export default function Checkout() {
               <span>{money(i.price * i.quantity)}</span>
             </div>
           ))}
-          <div className="summary-line"><span>Delivery</span><span>{money(DELIVERY_FEE)}</span></div>
-          <div className="summary-line total"><span>Total</span><span>{money(total + DELIVERY_FEE)}</span></div>
+          <div className="summary-line"><span>Delivery</span><span>{money(deliveryFee)}</span></div>
+          <div className="summary-line total"><span>Total</span><span>{money(total + deliveryFee)}</span></div>
         </aside>
       </div>
     </section>
