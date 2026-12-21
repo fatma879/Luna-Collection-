@@ -1,0 +1,26 @@
+{
+  "name": "luna-collection",
+  "version": "1.0.0",
+  "description": "Luna Collection is a full-stack e-commerce website that I built with the MERN stack as my final bootcamp project. Customers can browse products by category, search and filter them, save favourites, place orders and track them, while the admin manages products and orders from a dashboard.",
+  "main": "index.js",
+   "scripts": {
+    "install:client": "cd client && npm install",
+    "install:server": "cd server && npm install",
+    "build:client": "cd client && npm run build",
+    "postinstall": "npm run install:client && npm run install:server",
+    "build": "npm run build:client",
+    "start": "cd server && node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fatma879/Luna-Collection-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/fatma879/Luna-Collection-/issues"
+  },
+  "homepage": "https://github.com/fatma879/Luna-Collection-#readme"
+}
